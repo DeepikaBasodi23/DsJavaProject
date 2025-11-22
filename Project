@@ -1,5 +1,8 @@
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+import java.awt.*;
+import java.awt.event.*;
 import java.util.ArrayList;
-import java.util.Scanner;
 
 class Book {
     int id;
@@ -18,138 +21,187 @@ class Book {
 class Library {
     ArrayList<Book> books = new ArrayList<>();
 
-    // Add Book
     public void addBook(Book book) {
         books.add(book);
-        System.out.println("Book Added Successfully!");
+        JOptionPane.showMessageDialog(null, "Book Added Successfully!");
     }
 
-    // Display Books
-    public void displayBooks() {
-        if (books.isEmpty()) {
-            System.out.println("No books available!");
-            return;
-        }
-
-        System.out.println("\n----- Book List -----");
-        for (Book b : books) {
-            System.out.println("ID: " + b.id + ", Title: " + b.title +
-                    ", Author: " + b.author +
-                    ", Issued: " + (b.isIssued ? "Yes" : "No"));
-        }
+    public Book searchById(int id) {
+        for (Book b : books)
+            if (b.id == id) return b;
+        return null;
     }
 
-    // Issue Book
-    public void issueBook(int id) {
-        for (Book b : books) {
-            if (b.id == id) {
-                if (!b.isIssued) {
-                    b.isIssued = true;
-                    System.out.println("Book Issued Successfully!");
-                } else {
-                    System.out.println("Book is already issued!");
-                }
-                return;
-            }
-        }
-        System.out.println("Book not found!");
-    }
-
-    // Return Book
-    public void returnBook(int id) {
-        for (Book b : books) {
-            if (b.id == id) {
-                if (b.isIssued) {
-                    b.isIssued = false;
-                    System.out.println("Book Returned Successfully!");
-                } else {
-                    System.out.println("Book was not issued!");
-                }
-                return;
-            }
-        }
-        System.out.println("Book not found!");
-    }
-
-    // Search Book
-    public void searchBook(String title) {
-        boolean found = false;
-
-        for (Book b : books) {
-            if (b.title.equalsIgnoreCase(title)) {
-                System.out.println("Book Found! ID: " + b.id + ", Author: " + b.author);
-                found = true;
-            }
-        }
-
-        if (!found) {
-            System.out.println("No book found with that title!");
-        }
+    public Book searchByTitle(String title) {
+        for (Book b : books)
+            if (b.title.equalsIgnoreCase(title)) return b;
+        return null;
     }
 }
 
-public class Main {
+public class DsJavaProject extends JFrame {
+
+    Library library = new Library();
+    DefaultTableModel model;
+
+    JTextField idField, titleField, authorField, searchField, issueField, returnField;
+
+    public DsJavaProject() {
+
+        setTitle("Library Management System");
+        setSize(650, 600);
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setLayout(null);
+
+        // Title
+        JLabel heading = new JLabel("Library Management System", JLabel.CENTER);
+        heading.setBounds(100, 10, 400, 30);
+        heading.setFont(new Font("Arial", Font.BOLD, 20));
+        add(heading);
+
+        // ------- ADD BOOK -------
+        JLabel idLabel = new JLabel("Book ID:");
+        idLabel.setBounds(30, 70, 100, 25);
+        add(idLabel);
+
+        idField = new JTextField();
+        idField.setBounds(150, 70, 150, 25);
+        add(idField);
+
+        JLabel titleLabel = new JLabel("Title:");
+        titleLabel.setBounds(30, 110, 100, 25);
+        add(titleLabel);
+
+        titleField = new JTextField();
+        titleField.setBounds(150, 110, 150, 25);
+        add(titleField);
+
+        JLabel authorLabel = new JLabel("Author:");
+        authorLabel.setBounds(30, 150, 100, 25);
+        add(authorLabel);
+
+        authorField = new JTextField();
+        authorField.setBounds(150, 150, 150, 25);
+        add(authorField);
+
+        JButton addBtn = new JButton("Add Book");
+        addBtn.setBounds(100, 190, 150, 30);
+        add(addBtn);
+
+        addBtn.addActionListener(e -> {
+            try {
+                int id = Integer.parseInt(idField.getText());
+                String title = titleField.getText();
+                String author = authorField.getText();
+
+                library.addBook(new Book(id, title, author));
+                updateTable();
+
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(null, "Enter valid details!");
+            }
+        });
+
+        // ------- TABLE -------
+        model = new DefaultTableModel(new String[]{"ID", "Title", "Author", "Issued"}, 0);
+        JTable table = new JTable(model);
+        JScrollPane pane = new JScrollPane(table);
+        pane.setBounds(30, 240, 580, 200);
+        add(pane);
+
+        // ------- ISSUE BOOK -------
+        JLabel issueLabel = new JLabel("Issue Book by ID:");
+        issueLabel.setBounds(30, 450, 150, 25);
+        add(issueLabel);
+
+        issueField = new JTextField();
+        issueField.setBounds(150, 450, 100, 25);
+        add(issueField);
+
+        JButton issueBtn = new JButton("Issue");
+        issueBtn.setBounds(260, 450, 80, 25);
+        add(issueBtn);
+
+        issueBtn.addActionListener(e -> {
+            int id = Integer.parseInt(issueField.getText());
+            Book b = library.searchById(id);
+
+            if (b == null) {
+                JOptionPane.showMessageDialog(null, "Book not found!");
+            } else if (b.isIssued) {
+                JOptionPane.showMessageDialog(null, "Book already issued!");
+            } else {
+                b.isIssued = true;
+                JOptionPane.showMessageDialog(null, "Book Issued!");
+            }
+            updateTable();
+        });
+
+        // ------- RETURN BOOK -------
+        JLabel returnLabel = new JLabel("Return Book by ID:");
+        returnLabel.setBounds(360, 450, 150, 25);
+        add(returnLabel);
+
+        returnField = new JTextField();
+        returnField.setBounds(490, 450, 100, 25);
+        add(returnField);
+
+        JButton returnBtn = new JButton("Return");
+        returnBtn.setBounds(490, 480, 100, 25);
+        add(returnBtn);
+
+        returnBtn.addActionListener(e -> {
+            int id = Integer.parseInt(returnField.getText());
+            Book b = library.searchById(id);
+
+            if (b == null) {
+                JOptionPane.showMessageDialog(null, "Book not found!");
+            } else if (!b.isIssued) {
+                JOptionPane.showMessageDialog(null, "Book is not issued!");
+            } else {
+                b.isIssued = false;
+                JOptionPane.showMessageDialog(null, "Book Returned!");
+            }
+            updateTable();
+        });
+
+        // ------- SEARCH BOOK -------
+        JLabel searchLabel = new JLabel("Search Book by Title:");
+        searchLabel.setBounds(30, 520, 150, 25);
+        add(searchLabel);
+
+        searchField = new JTextField();
+        searchField.setBounds(180, 520, 150, 25);
+        add(searchField);
+
+        JButton searchBtn = new JButton("Search");
+        searchBtn.setBounds(350, 520, 100, 25);
+        add(searchBtn);
+
+        searchBtn.addActionListener(e -> {
+            String title = searchField.getText();
+            Book b = library.searchByTitle(title);
+
+            if (b == null)
+                JOptionPane.showMessageDialog(null, "Book not found!");
+            else
+                JOptionPane.showMessageDialog(null, "Found! ID: " + b.id + ", Author: " + b.author);
+        });
+
+        setVisible(true);
+    }
+
+    private void updateTable() {
+        model.setRowCount(0);
+        for (Book b : library.books) {
+            model.addRow(new Object[]{
+                    b.id, b.title, b.author, b.isIssued ? "Yes" : "No"
+            });
+        }
+    }
+
     public static void main(String[] args) {
-
-        Library library = new Library();
-        Scanner sc = new Scanner(System.in);
-
-        while (true) {
-            System.out.println("\n===== Library Management System =====");
-            System.out.println("1. Add Book");
-            System.out.println("2. Display Books");
-            System.out.println("3. Issue Book");
-            System.out.println("4. Return Book");
-            System.out.println("5. Search Book");
-            System.out.println("6. Exit");
-            System.out.print("Enter your choice: ");
-
-            int choice = sc.nextInt();
-            sc.nextLine();  // Clear buffer
-
-            switch (choice) {
-                case 1:
-                    System.out.print("Enter Book ID: ");
-                    int id = sc.nextInt();
-                    sc.nextLine();
-
-                    System.out.print("Enter Title: ");
-                    String title = sc.nextLine();
-
-                    System.out.print("Enter Author: ");
-                    String author = sc.nextLine();
-
-                    library.addBook(new Book(id, title, author));
-                    break;
-
-                case 2:
-                    library.displayBooks();
-                    break;
-
-                case 3:
-                    System.out.print("Enter Book ID to Issue: ");
-                    library.issueBook(sc.nextInt());
-                    break;
-
-                case 4:
-                    System.out.print("Enter Book ID to Return: ");
-                    library.returnBook(sc.nextInt());
-                    break;
-
-                case 5:
-                    System.out.print("Enter Book Title to Search: ");
-                    String search = sc.nextLine();
-                    library.searchBook(search);
-                    break;
-
-                case 6:
-                    System.out.println("Exiting system...");
-                    sc.close();
-                    return;
-
-                default:
-                    System.out.println("Invalid choice! Try again.");
-            }
-        }
+        new DsJavaProject();
     }
 }
+
